@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — PRC Nurse Review</title>
+  <link rel="stylesheet" href="app.css">
+  <style>
+    .admin-wrap { max-width: 960px; margin: 0 auto; padding: 24px; }
+    .admin-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .admin-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+    .admin-tabs button { padding: 10px 18px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; color: var(--text-muted); cursor: pointer; font-family: inherit; }
+    .admin-tabs button:hover { color: var(--text); }
+    .admin-tabs button.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+    .admin-panel { display: none; }
+    .admin-panel.active { display: block; }
+    .admin-panel h2 { margin: 0 0 16px 0; font-size: 1.25rem; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; margin-bottom: 6px; font-size: 0.9rem; color: var(--text-muted); }
+    .form-group input, .form-group textarea { width: 100%; max-width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-input); color: var(--text); font-family: inherit; font-size: 14px; }
+    .form-group textarea { min-height: 320px; }
+    .form-group input::placeholder { color: var(--text-muted); }
+    .form-hint { font-size: 0.85rem; color: var(--text-muted); margin-top: 6px; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .payment-status { padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 0.95rem; }
+    .payment-status.ok { background: rgba(34, 197, 94, 0.15); color: var(--success); }
+    .payment-status.warn { background: rgba(234, 179, 8, 0.15); color: var(--warning); }
+    .admin-login { max-width: 400px; margin: 80px auto; padding: 24px; }
+    .admin-login h1 { margin: 0 0 8px 0; font-size: 1.5rem; }
+    .admin-login p { color: var(--text-muted); margin: 0 0 20px 0; }
+    .admin-login .form-group { margin-bottom: 16px; }
+    .admin-login .btn { width: 100%; }
+    .admin-msg { margin-top: 12px; padding: 10px; border-radius: 8px; font-size: 0.9rem; }
+    .admin-msg.success { background: rgba(34, 197, 94, 0.15); color: var(--success); }
+    .admin-msg.error { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+    .back-link { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; }
+    .back-link:hover { color: var(--accent); }
+    /* Visual content editor */
+    .content-toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; align-items: center; }
+    .module-list { display: flex; flex-direction: column; gap: 12px; }
+    .module-card { background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .module-card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 14px 16px; cursor: pointer; }
+    .module-card-head:hover { background: rgba(255,255,255,0.03); }
+    .module-card-head .module-title { font-weight: 600; font-size: 1rem; }
+    .module-card-head .module-meta { font-size: 0.85rem; color: var(--text-muted); }
+    .module-card-body { padding: 16px; border-top: 1px solid var(--border); display: none; }
+    .module-card.expanded .module-card-body { display: block; }
+    .module-card-body .form-group { margin-bottom: 14px; }
+    .module-card-body .form-group label { font-size: 0.85rem; }
+    .module-card-body textarea { min-height: 80px; }
+    .module-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .question-block { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+    .question-block .q-num { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; }
+    .question-block .form-group { margin-bottom: 10px; }
+    .question-block .form-group input, .question-block .form-group textarea { font-size: 13px; }
+    .question-block .opt-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .question-block .opt-row input[type="text"] { flex: 1; }
+    .question-block .opt-row input[type="radio"] { margin: 0; }
+    .question-block-actions { margin-top: 10px; }
+    .btn-small { padding: 6px 12px; font-size: 0.85rem; }
+    .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+    .btn-danger:hover { background: rgba(239,68,68,0.15); }
+    .add-question-btn { margin-top: 8px; }
+    .locked-check { display: flex; align-items: center; gap: 8px; }
+    .locked-check input { margin: 0; }
+  </style>
+</head>
+<body>
+  <div id="admin-login-view" class="admin-login">
+    <h1>Admin dashboard</h1>
+    <p>Sign in to manage app content and payment settings.</p>
+    <form id="admin-login-form">
+      <div class="form-group">
+        <label for="admin-password">Password</label>
+        <input type="password" id="admin-password" placeholder="Admin password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary">Sign in</button>
+      <p id="admin-login-msg" class="admin-msg"></p>
+    </form>
+  </div>
+
+  <div id="admin-dashboard-view" class="admin-wrap hidden">
+    <div class="admin-header">
+      <div>
+        <h1 style="margin:0;font-size:1.25rem;">PRC Nurse Review — Admin</h1>
+        <a href="/" class="back-link">← Back to app</a>
+      </div>
+      <button type="button" id="admin-logout-btn" class="btn btn-secondary">Sign out</button>
+    </div>
+    <div class="admin-tabs">
+      <button type="button" class="admin-tab active" data-tab="content">Content</button>
+      <button type="button" class="admin-tab" data-tab="payment">Payment gateway</button>
+    </div>
+    <div id="panel-content" class="admin-panel active card">
+      <h2>Review content</h2>
+      <p class="muted">Add and edit review modules and sample exam questions. Changes appear in the app after you click Save.</p>
+      <div class="content-toolbar">
+        <button type="button" id="content-load-default" class="btn btn-secondary">Load default</button>
+        <button type="button" id="content-add-module" class="btn btn-secondary">+ Add module</button>
+        <button type="button" id="content-save" class="btn btn-primary">Save all</button>
+      </div>
+      <div id="content-module-list" class="module-list"></div>
+      <p id="content-msg" class="admin-msg"></p>
+    </div>
+    <div id="panel-payment" class="admin-panel card">
+      <h2>Payment gateway (Stripe)</h2>
+      <p class="muted">Link your Stripe account so users can pay for subscriptions. Get your keys from <a href="https://dashboard.stripe.com/apikeys" target="_blank" rel="noopener">Stripe Dashboard → API keys</a>. Use test keys (sk_test_..., pk_test_...) for testing.</p>
+      <div id="payment-status" class="payment-status warn">Checking…</div>
+      <div class="form-group">
+        <label for="stripe-secret">Secret key (sk_test_... or sk_live_...)</label>
+        <input type="password" id="stripe-secret" placeholder="sk_test_xxxx" autocomplete="off">
+        <p class="form-hint">Required for creating checkout sessions. Never share this.</p>
+      </div>
+      <div class="form-group">
+        <label for="stripe-publishable">Publishable key (pk_test_... or pk_live_...)</label>
+        <input type="text" id="stripe-publishable" placeholder="pk_test_xxxx" autocomplete="off">
+        <p class="form-hint">Optional; for future client-side Stripe features.</p>
+      </div>
+      <div class="form-group">
+        <label for="stripe-webhook">Webhook signing secret (whsec_...)</label>
+        <input type="password" id="stripe-webhook" placeholder="whsec_xxxx" autocomplete="off">
+        <p class="form-hint">Optional. Use <code>stripe listen --forward-to localhost:3000/api/webhook/stripe</code> to get this for local testing.</p>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="payment-save" class="btn btn-primary">Save payment settings</button>
+      </div>
+      <p id="payment-msg" class="admin-msg"></p>
+    </div>
+  </div>
+
+  <script>
+(function() {
+  var token = sessionStorage.getItem('adminToken');
+  var API = '';
+
+  function showMsg(elId, text, isError) {
+    var el = document.getElementById(elId);
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'admin-msg' + (text ? (isError ? ' error' : ' success') : '');
+  }
+
+  function authHeaders() {
+    return { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+  }
+
+  function showView(login) {
+    document.getElementById('admin-login-view').classList.toggle('hidden', !!login);
+    document.getElementById('admin-dashboard-view').classList.toggle('hidden', !login);
+  }
+
+  document.getElementById('admin-login-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var pw = document.getElementById('admin-password').value;
+    fetch(API + '/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.token) {
+          token = data.token;
+          sessionStorage.setItem('adminToken', token);
+          showView(true);
+          loadContent();
+          loadPaymentConfig();
+        } else {
+          showMsg('admin-login-msg', data.error || 'Login failed', true);
+        }
+      })
+      .catch(function() { showMsg('admin-login-msg', 'Network error', true); });
+  });
+
+  document.getElementById('admin-logout-btn').addEventListener('click', function() {
+    fetch(API + '/api/admin/logout', { method: 'POST', headers: authHeaders() }).catch(function(){});
+    token = '';
+    sessionStorage.removeItem('adminToken');
+    showView(false);
+  });
+
+  document.querySelectorAll('.admin-tab').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var t = btn.getAttribute('data-tab');
+      document.querySelectorAll('.admin-tab').forEach(function(b) { b.classList.toggle('active', b === btn); });
+      document.getElementById('panel-content').classList.toggle('active', t === 'content');
+      document.getElementById('panel-payment').classList.toggle('active', t === 'payment');
+    });
+  });
+
+  var contentData = { reviewContent: [], contentModules: {} };
+
+  function slugify(s) {
+    return (s || '').toString().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+  }
+
+  function renderModuleList() {
+    var list = document.getElementById('content-module-list');
+    list.innerHTML = '';
+    (contentData.reviewContent || []).forEach(function(item, index) {
+      var mod = (contentData.contentModules || {})[item.id] || { overview: '', questions: [] };
+      var card = document.createElement('div');
+      card.className = 'module-card';
+      card.dataset.index = index;
+      card.innerHTML =
+        '<div class="module-card-head">' +
+          '<div><span class="module-title">' + escapeHtml(item.title || item.id || 'Untitled') + '</span>' +
+          '<span class="module-meta"> — ' + escapeHtml(item.id) + (item.locked ? ' · Locked' : '') + '</span></div>' +
+          '<button type="button" class="btn btn-secondary btn-small module-delete">Delete</button>' +
+        '</div>' +
+        '<div class="module-card-body">' +
+          '<div class="form-group"><label>Module ID (short name, e.g. fundamentals)</label><input type="text" class="module-id" value="' + escapeHtml(item.id) + '" placeholder="fundamentals"></div>' +
+          '<div class="form-group"><label>Title</label><input type="text" class="module-title-inp" value="' + escapeHtml(item.title || '') + '" placeholder="Fundamentals of Nursing"></div>' +
+          '<div class="form-group"><label>Short description</label><input type="text" class="module-desc" value="' + escapeHtml(item.description || '') + '" placeholder="Core concepts and skills"></div>' +
+          '<div class="form-group locked-check"><label><input type="checkbox" class="module-locked" ' + (item.locked ? 'checked' : '') + '> Require subscription to open</label></div>' +
+          '<div class="form-group"><label>Reviewer overview (intro text)</label><textarea class="module-overview" placeholder="Overview text for this module...">' + escapeHtml(mod.overview || '') + '</textarea></div>' +
+          '<div class="form-group"><label>Sample questions</label><div class="questions-container"></div><button type="button" class="btn btn-secondary btn-small add-question-btn">+ Add question</button></div>' +
+        '</div>';
+      list.appendChild(card);
+      var body = card.querySelector('.module-card-body');
+      var qContainer = card.querySelector('.questions-container');
+      (mod.questions || []).forEach(function(q, qIdx) {
+        appendQuestionEl(qContainer, q, qIdx);
+      });
+      card.querySelector('.module-card-head').addEventListener('click', function(e) {
+        if (!e.target.closest('.module-delete')) card.classList.toggle('expanded');
+      });
+      card.querySelector('.module-delete').addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (confirm('Delete this module?')) {
+          contentData.reviewContent.splice(index, 1);
+          renderModuleList();
+        }
+      });
+      card.querySelector('.add-question-btn').addEventListener('click', function() {
+        appendQuestionEl(qContainer, { q: '', options: ['', '', '', ''], correct: 0, rationale: '' }, qContainer.querySelectorAll('.question-block').length);
+      });
+    });
+  }
+
+  function appendQuestionEl(container, q, qIdx) {
+    var opts = q.options || ['', '', '', ''];
+    while (opts.length < 4) opts.push('');
+    var block = document.createElement('div');
+    block.className = 'question-block';
+    block.dataset.qIndex = qIdx;
+    var radioName = 'correct_' + Math.random().toString(36).slice(2);
+    var optHtml = opts.map(function(opt, i) {
+      return '<div class="opt-row"><input type="radio" name="' + radioName + '" value="' + i + '" ' + (q.correct === i ? 'checked' : '') + ' title="Correct"><input type="text" class="q-opt" placeholder="Option ' + (i + 1) + '" value="' + escapeHtml(opt) + '"></div>';
+    }).join('');
+    block.innerHTML =
+      '<div class="q-num">Question ' + (qIdx + 1) + '</div>' +
+      '<div class="form-group"><label>Question text</label><input type="text" class="q-text" placeholder="Question?" value="' + escapeHtml(q.q || '') + '"></div>' +
+      '<div class="form-group"><label>Options (select the radio for the correct answer)</label>' + optHtml + '</div>' +
+      '<div class="form-group"><label>Rationale (why the answer is correct)</label><textarea class="q-rationale" placeholder="Rationale...">' + escapeHtml(q.rationale || '') + '</textarea></div>' +
+      '<div class="question-block-actions"><button type="button" class="btn btn-danger btn-small q-delete">Delete question</button></div>';
+    container.appendChild(block);
+    block.querySelector('.q-delete').addEventListener('click', function() {
+      block.remove();
+    });
+  }
+
+  function escapeHtml(s) {
+    if (s == null) return '';
+    var div = document.createElement('div');
+    div.textContent = s;
+    return div.innerHTML;
+  }
+
+  function collectContentFromEditor() {
+    var reviewContent = [];
+    var contentModules = {};
+    document.querySelectorAll('.module-card').forEach(function(card) {
+      var id = (card.querySelector('.module-id').value || '').trim() || slugify(card.querySelector('.module-title-inp').value) || ('module-' + Math.random().toString(36).slice(2));
+      var title = (card.querySelector('.module-title-inp').value || '').trim() || 'Untitled';
+      var description = (card.querySelector('.module-desc').value || '').trim();
+      var locked = card.querySelector('.module-locked').checked;
+      reviewContent.push({ id: id, title: title, description: description, locked: !!locked });
+      var questions = [];
+      card.querySelectorAll('.question-block').forEach(function(blk) {
+        var text = (blk.querySelector('.q-text').value || '').trim();
+        if (!text) return;
+        var opts = [];
+        blk.querySelectorAll('.q-opt').forEach(function(inp) { opts.push((inp.value || '').trim()); });
+        var correctRadio = blk.querySelector('input[type="radio"]:checked');
+        var correct = correctRadio ? parseInt(correctRadio.value, 10) : 0;
+        var rationale = (blk.querySelector('.q-rationale').value || '').trim();
+        questions.push({ q: text, options: opts, correct: correct, rationale: rationale });
+      });
+      contentModules[id] = {
+        overview: (card.querySelector('.module-overview').value || '').trim(),
+        questions: questions
+      };
+    });
+    return { reviewContent: reviewContent, contentModules: contentModules };
+  }
+
+  function loadContent() {
+    fetch(API + '/api/admin/content', { headers: authHeaders() })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        contentData = { reviewContent: data.reviewContent || [], contentModules: data.contentModules || {} };
+        if (contentData.reviewContent.length === 0) {
+          contentData.reviewContent = [{ id: 'sample', title: 'Sample module', description: 'Description', locked: false }];
+          contentData.contentModules = { sample: { overview: '', questions: [] } };
+        }
+        renderModuleList();
+      })
+      .catch(function() {
+        contentData = { reviewContent: [], contentModules: {} };
+        renderModuleList();
+      });
+  }
+
+  document.getElementById('content-load-default').addEventListener('click', function() {
+    fetch(API + '/api/admin/content-default', { headers: authHeaders() })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        contentData = { reviewContent: data.reviewContent || [], contentModules: data.contentModules || {} };
+        renderModuleList();
+        showMsg('content-msg', 'Default content loaded. Edit and click Save all to apply.', false);
+      })
+      .catch(function() { showMsg('content-msg', 'Could not load default', true); });
+  });
+
+  document.getElementById('content-add-module').addEventListener('click', function() {
+    var id = 'module-' + Date.now().toString(36).slice(2);
+    contentData.reviewContent.push({ id: id, title: 'New module', description: '', locked: false });
+    contentData.contentModules[id] = { overview: '', questions: [] };
+    renderModuleList();
+    var cards = document.querySelectorAll('.module-card');
+    if (cards.length) cards[cards.length - 1].classList.add('expanded');
+  });
+
+  document.getElementById('content-save').addEventListener('click', function() {
+    var data = collectContentFromEditor();
+    if (!data.reviewContent.length) {
+      showMsg('content-msg', 'Add at least one module.', true);
+      return;
+    }
+    fetch(API + '/api/admin/content', { method: 'PUT', headers: authHeaders(), body: JSON.stringify(data) })
+      .then(function(r) { return r.json(); })
+      .then(function(result) {
+        if (result.error) showMsg('content-msg', result.error, true);
+        else {
+          contentData = data;
+          showMsg('content-msg', 'Content saved. The app will show it on next load.', false);
+        }
+      })
+      .catch(function() { showMsg('content-msg', 'Network error', true); });
+  });
+
+  function loadPaymentConfig() {
+    fetch(API + '/api/admin/payment-config', { headers: authHeaders() })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        var status = document.getElementById('payment-status');
+        if (data.stripeConfigured) {
+          status.className = 'payment-status ok';
+          status.textContent = 'Stripe is connected. Payments will use your account.';
+        } else {
+          status.className = 'payment-status warn';
+          status.textContent = 'Stripe is not configured. Add your Secret key below and Save to enable payments.';
+        }
+        document.getElementById('stripe-publishable').value = data.stripePublishableKey || '';
+        if (!data.hasStripeSecretKey) document.getElementById('stripe-secret').value = '';
+        if (!data.hasWebhookSecret) document.getElementById('stripe-webhook').value = '';
+      })
+      .catch(function() {
+        document.getElementById('payment-status').textContent = 'Could not load payment config.';
+      });
+  }
+
+  document.getElementById('payment-save').addEventListener('click', function() {
+    var secret = document.getElementById('stripe-secret').value.trim();
+    var publishable = document.getElementById('stripe-publishable').value.trim();
+    var webhook = document.getElementById('stripe-webhook').value.trim();
+    fetch(API + '/api/admin/payment-config', {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify({ stripeSecretKey: secret, stripePublishableKey: publishable, stripeWebhookSecret: webhook })
+    })
+      .then(function(r) { return r.json(); })
+      .then(function(result) {
+        if (result.error) showMsg('payment-msg', result.error, true);
+        else {
+          showMsg('payment-msg', 'Payment settings saved. Stripe is now linked to your account.', false);
+          loadPaymentConfig();
+        }
+      })
+      .catch(function() { showMsg('payment-msg', 'Network error', true); });
+  });
+
+  if (token) {
+    fetch(API + '/api/admin/content', { headers: authHeaders() })
+      .then(function(r) { if (r.ok) { showView(true); loadContent(); loadPaymentConfig(); } else { showView(false); } })
+      .catch(function() { showView(false); });
+  } else {
+    showView(false);
+  }
+})();
+  </script>
+</body>
+</html>

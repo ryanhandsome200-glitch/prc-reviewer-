@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRC Nurse Review — Study for Your Licensure Exam</title>
+  <link rel="stylesheet" href="app.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+    <!-- Auth screens: Login / Register -->
+    <div id="auth-view" class="view">
+      <header class="auth-header">
+        <h1 class="logo">PRC Nurse Review</h1>
+        <p class="tagline">Prepare for your Philippine nursing licensure examination</p>
+      </header>
+      <div class="auth-tabs">
+        <button type="button" class="tab active" data-tab="login">Log in</button>
+        <button type="button" class="tab" data-tab="register">Register</button>
+      </div>
+      <form id="login-form" class="auth-form">
+        <input type="email" id="login-email" placeholder="Email" required autocomplete="email">
+        <input type="password" id="login-password" placeholder="Password" required autocomplete="current-password">
+        <button type="submit" class="btn btn-primary btn-block">Log in</button>
+      </form>
+      <form id="register-form" class="auth-form hidden">
+        <input type="text" id="register-name" placeholder="Full name" required autocomplete="name">
+        <input type="email" id="register-email" placeholder="Email" required autocomplete="email">
+        <input type="password" id="register-password" placeholder="Password" required minlength="6" autocomplete="new-password">
+        <input type="text" id="register-referral" placeholder="Referral code (optional)">
+        <button type="submit" class="btn btn-primary btn-block">Create account</button>
+      </form>
+      <p id="auth-message" class="auth-message"></p>
+    </div>
+
+    <!-- Main app (after login) -->
+    <div id="main-view" class="view hidden">
+      <nav class="main-nav">
+        <a href="#" class="nav-brand">PRC Nurse Review</a>
+        <div class="nav-links">
+          <a href="#dashboard" class="nav-link">Dashboard</a>
+          <a href="#content" class="nav-link">Review Content</a>
+          <a href="#subscription" class="nav-link">Subscription</a>
+          <a href="#referral" class="nav-link">Referrals</a>
+          <a href="#profile" class="nav-link">Profile</a>
+          <button type="button" id="logout-btn" class="btn btn-ghost">Log out</button>
+        </div>
+      </nav>
+      <main class="main-content">
+        <!-- Dashboard -->
+        <section id="page-dashboard" class="page">
+          <h2>Dashboard</h2>
+          <div class="dashboard-cards">
+            <div class="card status-card">
+              <h3>Subscription status</h3>
+              <p id="dashboard-sub-status" class="status-text">—</p>
+              <a href="#subscription" class="link">Manage subscription</a>
+            </div>
+            <div class="card referral-card">
+              <h3>Your referral code</h3>
+              <p id="dashboard-referral-code" class="referral-display">—</p>
+              <button type="button" id="copy-referral-btn" class="btn btn-secondary btn-sm">Copy code</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Quick links</h3>
+            <a href="#content" class="btn btn-primary">Go to Review Content</a>
+          </div>
+        </section>
+        <!-- Review Content (gated) -->
+        <section id="page-content" class="page hidden">
+          <div id="content-list-view">
+            <h2>Review Content</h2>
+            <div id="content-paywall" class="paywall-banner hidden">
+              <p>Subscribe to unlock all PRC review materials, quizzes, and modules.</p>
+              <a href="#subscription" class="btn btn-primary">View plans</a>
+            </div>
+            <div id="content-list" class="content-list">
+              <!-- Filled by JS -->
+            </div>
+          </div>
+          <div id="content-detail-view" class="hidden">
+            <a href="#" id="content-detail-back" class="link">← Back to Review Content</a>
+            <h2 id="content-detail-title" class="content-detail-title"></h2>
+            <div id="content-detail-overview" class="card"></div>
+            <div id="content-detail-questions" class="card">
+              <h3>Sample exam questions</h3>
+              <div id="content-detail-questions-list"></div>
+            </div>
+          </div>
+        </section>
+        <!-- Subscription -->
+        <section id="page-subscription" class="page hidden">
+          <h2>Subscription plans</h2>
+          <p class="muted">Choose a plan to access full review content. Payment options: GCash, PayMaya, bank transfer (to be configured).</p>
+          <div id="subscription-plans" class="plans-grid">
+            <!-- Filled by JS -->
+          </div>
+          <div id="current-subscription" class="card hidden">
+            <h3>Your current plan</h3>
+            <p id="current-plan-details">—</p>
+          </div>
+        </section>
+        <!-- Referrals -->
+        <section id="page-referral" class="page hidden">
+          <h2>Referral program</h2>
+          <div class="card">
+            <h3>Your referral code</h3>
+            <p id="referral-page-code" class="referral-display">—</p>
+            <button type="button" id="copy-referral-page-btn" class="btn btn-secondary">Copy code</button>
+            <p class="muted mt">Share your code with fellow nurse graduates. When they subscribe using your code, you may receive extended access or discounts (as defined by the program).</p>
+          </div>
+          <div class="card">
+            <h3>People you referred</h3>
+            <ul id="referred-list" class="referred-list">
+              <!-- Filled by JS -->
+            </ul>
+          </div>
+        </section>
+        <!-- Profile -->
+        <section id="page-profile" class="page hidden">
+          <h2>Profile</h2>
+          <form id="profile-form" class="profile-form">
+            <label>Full name</label>
+            <input type="text" id="profile-name" placeholder="Full name">
+            <label>Email</label>
+            <input type="email" id="profile-email" placeholder="Email" readonly class="readonly">
+            <label>Change password (leave blank to keep)</label>
+            <input type="password" id="profile-password" placeholder="New password" minlength="6" autocomplete="new-password">
+            <button type="submit" class="btn btn-primary">Save profile</button>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Payment modal (GCash, GoTyme, PayPal, Debit/Credit Card) -->
+  <div id="payment-modal-overlay" class="payment-overlay hidden">
+    <div class="payment-modal">
+      <h3>Complete payment</h3>
+      <p class="payment-plan-summary"><span id="payment-plan-name"></span> — <span id="payment-plan-price"></span></p>
+      <p class="payment-label">Payment method</p>
+      <div class="payment-methods">
+        <label class="payment-method"><input type="radio" name="payment-method" value="gcash" checked> <span class="method-name">GCash</span></label>
+        <label class="payment-method"><input type="radio" name="payment-method" value="gotyme"> <span class="method-name">GoTyme</span></label>
+        <label class="payment-method"><input type="radio" name="payment-method" value="paypal"> <span class="method-name">PayPal</span></label>
+        <label class="payment-method"><input type="radio" name="payment-method" value="card"> <span class="method-name">Debit / Credit Card</span></label>
+      </div>
+      <div id="payment-details" class="payment-details">
+        <p class="payment-detail-text">You will be redirected to GCash to complete payment.</p>
+      </div>
+      <div class="payment-actions">
+        <button type="button" id="payment-cancel-btn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="payment-confirm-btn" class="btn btn-primary">Pay now</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
